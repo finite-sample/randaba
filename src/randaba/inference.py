@@ -51,7 +51,7 @@ def ri_pvalue(stat_obs: float, stat_ref: np.ndarray) -> float:
 
     Returns:
         ``(1 + #{|ref| >= |obs|}) / (1 + d)``, counting ties within a relative
-        tolerance.
+        tolerance and allowing for roundoff near zero.
 
     Raises:
         ValueError: If the observed statistic is not a finite scalar, or the
@@ -63,5 +63,13 @@ def ri_pvalue(stat_obs: float, stat_ref: np.ndarray) -> float:
     if stat_ref.ndim != 1 or not stat_ref.size or not np.isfinite(stat_ref).all():
         raise ValueError("stat_ref must be a nonempty finite vector")
     observed = abs(float(stat_obs))
-    hits = np.count_nonzero(np.abs(stat_ref) >= observed - _TIE_RTOL * observed)
+    magnitudes = np.abs(stat_ref)
+    # Decimal group means can differ by rounding even when their true
+    # difference is zero. A single extreme draw must not set the noise floor.
+    pooled = np.append(magnitudes, observed)
+    middle = (len(pooled) - 1) // 2
+    pooled.partition(middle)
+    roundoff = 100 * np.finfo(float).eps * pooled[middle]
+    tolerance = max(_TIE_RTOL * observed, roundoff)
+    hits = np.count_nonzero(magnitudes >= observed - tolerance)
     return (1 + hits) / (1 + len(stat_ref))

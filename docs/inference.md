@@ -32,7 +32,11 @@ combined features.
 
 The two-sided Monte Carlo p-value is `(1 + exceedances) / (1 + draws)`;
 ties count as exceedances within a tolerance of `1e-10` times the absolute
-observed statistic. The added observed draw prevents zero p-values
+observed statistic. Near zero the tolerance is at least 100 times machine
+epsilon times the lower median of all absolute statistics, including the
+observed draw. This keeps roundoff from splitting a tie when two arm means
+agree and prevents one extreme draw from setting the tolerance.
+The added observed draw prevents zero p-values
 and gives a valid finite-sample test under the global sharp null. Discrete
 p-values can make it conservative. More reference draws give finer p-value
 resolution.

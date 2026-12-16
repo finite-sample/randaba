@@ -81,3 +81,22 @@ def test_tolerance_is_relative_even_below_one(unit):
     reference = unit * np.array([1 - 1e-12, 0.9, 0, -1])
     assert inference.ri_pvalue(unit, reference) == 3 / 5
     assert inference.ri_pvalue(0, reference) == 1
+
+
+def test_decimal_roundoff_does_not_break_zero_ties():
+    from itertools import combinations
+
+    draws = np.array(
+        [[int(i in group) for i in range(8)] for group in combinations(range(8), 4)]
+    )
+    y = np.arange(8)
+    # Both arms total 14 for each of these assignments.
+    tied = np.flatnonzero(draws @ y == 14)
+    for unit in (0.1, 1e-14, 1e12):
+        stats = inference.contrast(y * unit, draws, 1, 0)
+        for i in tied:
+            assert inference.ri_pvalue(stats[i], np.delete(stats, i)) == 1
+
+
+def test_one_extreme_reference_does_not_turn_small_values_into_ties():
+    assert inference.ri_pvalue(1.0, [0.0, 0.1, 1e30]) == 0.5
