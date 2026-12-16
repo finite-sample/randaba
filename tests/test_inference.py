@@ -57,3 +57,46 @@ def test_ri_pvalue_rejects_invalid_statistics(observed, reference):
 
 def test_ri_pvalue_accepts_list_and_counts_near_ties():
     assert inference.ri_pvalue(1.0, [1 - 1e-12, -1.0, 0.0]) == 0.75
+
+
+@pytest.mark.parametrize(
+    ("offset", "scale"), [(0, 1e-14), (0, -1e-14), (2**52, 1), (0, 1)]
+)
+def test_exact_tail_is_invariant_to_units_and_origin(offset, scale):
+    from itertools import combinations
+
+    # Every four-person arm occurs once. Only the lowest and highest four tie.
+    draws = np.array(
+        [[int(i in group) for i in range(8)] for group in combinations(range(8), 4)]
+    )
+    y = offset + scale * np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0])
+    for order in (np.arange(8), np.array([6, 3, 7, 2, 4, 1, 0, 5])):
+        stats = inference.contrast(y[order], draws[:, order], 1, 0)
+        assert inference.ri_pvalue(stats[0], stats[1:]) == 2 / 70
+        assert stats[0] / scale == pytest.approx(-4.25)
+
+
+@pytest.mark.parametrize("unit", [1e-100, 1.0, 1e100])
+def test_tolerance_is_relative_even_below_one(unit):
+    reference = unit * np.array([1 - 1e-12, 0.9, 0, -1])
+    assert inference.ri_pvalue(unit, reference) == 3 / 5
+    assert inference.ri_pvalue(0, reference) == 1
+
+
+def test_decimal_roundoff_does_not_break_zero_ties():
+    from itertools import combinations
+
+    draws = np.array(
+        [[int(i in group) for i in range(8)] for group in combinations(range(8), 4)]
+    )
+    y = np.arange(8)
+    # Both arms total 14 for each of these assignments.
+    tied = np.flatnonzero(draws @ y == 14)
+    for unit in (0.1, 1e-14, 1e12):
+        stats = inference.contrast(y * unit, draws, 1, 0)
+        for i in tied:
+            assert inference.ri_pvalue(stats[i], np.delete(stats, i)) == 1
+
+
+def test_one_extreme_reference_does_not_turn_small_values_into_ties():
+    assert inference.ri_pvalue(1.0, [0.0, 0.1, 1e30]) == 0.5

@@ -9,6 +9,12 @@ that version.
 
 ## [Unreleased]
 
+### Fixed
+
+- `ri_pvalue` uses a relative tie tolerance even for small statistics. Changing
+  units could previously turn every draw into a tie. `contrast` removes a
+  common baseline before summing to preserve small differences.
+
 ### Added
 
 - Randomized assignment-based anticlustering for experiments with many arms.

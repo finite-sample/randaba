@@ -32,6 +32,10 @@ def contrast(y: np.ndarray, z: np.ndarray, a: int, b: int) -> np.ndarray:
     in_a, in_b = (z == a).astype(float), (z == b).astype(float)
     if np.any(in_a.sum(axis=-1) == 0) or np.any(in_b.sum(axis=-1) == 0):
         raise ValueError("both requested arms must be present in every draw")
+    # Subtract the common baseline before summing. The endpoint nearest zero
+    # avoids overflow in the subtraction for outcomes with opposite signs.
+    baseline = np.clip(0.0, y.min(), y.max())
+    y = y - baseline
     return (in_a @ y) / in_a.sum(axis=-1) - (in_b @ y) / in_b.sum(axis=-1)
 
 
@@ -47,7 +51,7 @@ def ri_pvalue(stat_obs: float, stat_ref: np.ndarray) -> float:
 
     Returns:
         ``(1 + #{|ref| >= |obs|}) / (1 + d)``, counting ties within a relative
-        tolerance.
+        tolerance and allowing for roundoff near zero.
 
     Raises:
         ValueError: If the observed statistic is not a finite scalar, or the
@@ -58,6 +62,14 @@ def ri_pvalue(stat_obs: float, stat_ref: np.ndarray) -> float:
         raise ValueError("stat_obs must be a finite scalar")
     if stat_ref.ndim != 1 or not stat_ref.size or not np.isfinite(stat_ref).all():
         raise ValueError("stat_ref must be a nonempty finite vector")
-    tol = _TIE_RTOL * max(1.0, abs(stat_obs))
-    hits = np.count_nonzero(np.abs(stat_ref) >= abs(stat_obs) - tol)
+    observed = abs(float(stat_obs))
+    magnitudes = np.abs(stat_ref)
+    # Decimal group means can differ by rounding even when their true
+    # difference is zero. A single extreme draw must not set the noise floor.
+    pooled = np.append(magnitudes, observed)
+    middle = (len(pooled) - 1) // 2
+    pooled.partition(middle)
+    roundoff = 100 * np.finfo(float).eps * pooled[middle]
+    tolerance = max(_TIE_RTOL * observed, roundoff)
+    hits = np.count_nonzero(magnitudes >= observed - tolerance)
     return (1 + hits) / (1 + len(stat_ref))
