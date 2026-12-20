@@ -1,4 +1,6 @@
+<!-- py-canon:title:start -->
 # randaba: balance treatment groups without giving up randomization
+<!-- py-canon:title:end -->
 
 [![CI](https://github.com/finite-sample/randaba/actions/workflows/ci.yml/badge.svg)](https://github.com/finite-sample/randaba/actions/workflows/ci.yml)
 [![Docs](https://github.com/finite-sample/randaba/actions/workflows/docs.yml/badge.svg)](https://finite-sample.github.io/randaba/)
