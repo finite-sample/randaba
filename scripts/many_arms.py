@@ -174,7 +174,7 @@ def run(k, m, p, rep, name):
 
 
 def jobs():
-    """Every (cell, design) pair, smaller cells first."""
+    """Every eligible (cell, design) pair, ordered by m, k, p and replicate."""
     names = [*DESIGNS, "ABA, no jitter", "ARMM"]
     return [
         (k, m, p, rep, name)
