@@ -64,7 +64,7 @@ see the [derivation](docs/method.md) for preprocessing and memory costs.
 
 ## Assign participants
 
-Requires Python 3.12 or newer. Until the first PyPI release:
+Requires Python 3.13 or newer. Until the first PyPI release:
 
 ```bash
 pip install git+https://github.com/finite-sample/randaba

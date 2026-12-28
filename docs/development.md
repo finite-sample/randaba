@@ -1,6 +1,6 @@
 # Development
 
-From a checkout with Python 3.12 or newer and `uv` installed:
+From a checkout with Python 3.13 or newer and `uv` installed:
 
 ```bash
 uv sync --locked --group docs
