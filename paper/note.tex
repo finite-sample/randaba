@@ -44,7 +44,7 @@ the number of arms. Balancing
 means alone left omitted squares less balanced than complete randomization;
 run on the covariates and their squares, randomized ABA gave the smallest
 error and the most power for a nonlinear outcome in nearly every setting,
-with exact size. With two arms, local search balanced better.
+with rejection rates near 5 percent under the null. With two arms, local search balanced better.
 \end{abstract}
 
 \section{Introduction}
@@ -140,11 +140,13 @@ $m$ units, so $\E\,\hat\tau_{ab} = m^{-1}\sum_i \{\Pr(z_i = a) Y_i(a) -
 \Pr(z_i = b) Y_i(b)\}$, which is (ii). Under the sharp null the outcomes do
 not depend on $z$, so the observed and the $D$ reference draws are
 independent and identically distributed draws from the design, and so are
-their statistics. The rank of the observed statistic among the $1 + D$ is
-then uniform, with ties broken against rejection, which is (iii).
+their statistics. With random tie breaking, the rank among the $1 + D$
+absolute statistics is uniform. Counting every tie against rejection can
+only increase the p-value, which gives (iii).
 \end{proof}
 
-Validity therefore needs only the label shuffle. The jitter is about power
+The label shuffle suffices for unbiasedness. The test draws from the same
+design that assigned the units, including any jitter. The jitter is about power
 and robustness: with $\sigma = 0$ the design has at most $K!$ distinct
 assignments, and a pair of units either always or never shares an arm.
 
@@ -272,7 +274,11 @@ $K = 4$ only, on 10 draws per cell, and not at $m = 40, p = 20$, where it
 takes about 15 minutes per cell); and randomized ABA with $\sigma = 1$. The
 sequential procedure and randomized ABA are also run on the covariates with
 their squares appended, and ABA with $\sigma = 0$ shows what the jitter does.
-Each design draws 400 assignments per cell. The outcome has a linear part, a
+We omit both squares designs at $K = 4, m = 10, p = 20$, where 40
+centered columns on 40 units cannot have full rank. For each covariate
+draw and design we draw 400 assignments. Each of the first 200 serves in
+turn as the observed assignment with the other 399 as its reference set,
+so rejection indicators within a draw are dependent. The outcome has a linear part, a
 quadratic part (squares and pairwise products of three covariates) and
 independent standard-normal noise. The linear and quadratic terms are each
 centered and standardized, then their sum is divided by $\sqrt{2}$ before
@@ -323,21 +329,32 @@ same features, and except at $K = 4, p = 20$ it still balances the
 covariates better than the sequential procedure on the covariates alone.
 
 \paragraph{Estimation and power.} For the outcome with a quadratic part,
-randomized ABA on covariates and squares has the smallest mean squared error
-of the difference in means among designs with a usable test in every cell
-but one, 59 to 69 percent of complete randomization's at $m = 40$, and the
-most power, 0.64 to 0.72 against 0.63 to 0.69 for the sequential procedure on
-the same features and 0.48 to 0.51 for complete randomization. (ABA without
-jitter has lower error at $K = 4$, but its test cannot reject.) The randomization tests held their
-size: the rejection rate under the null averaged 0.048 to 0.052 for every
-randomized design. Over an unmeasured covariate, every randomized design's OLS tail is
-at or slightly below complete randomization's.
+randomized ABA on covariates and squares has the lowest estimated mean
+squared error of the difference in means in 14 of the 15 cells where we
+run it, counting designs whose exact test can reject at 5 percent. At
+$K = 10, m = 10, p = 20$, ABA without jitter does better (71 versus
+75 percent of complete randomization's error). At $m = 40$ the squares
+design leaves 59 to 69 percent of complete randomization's error.
+It has the highest estimated power in all 15 cells, 0.64 to 0.72 at
+$m = 40$ against 0.63 to 0.69 for the sequential procedure on the same
+features and 0.48 to 0.51 for complete randomization. Some leads are
+small: at $K = 4, m = 40, p = 20$ the power gap over the sequential
+procedure on the same features is 0.011, with a standard error of 0.012
+across the 20 paired covariate draws.
+
+Except for ABA without jitter, the designs average 0.049 to 0.051
+rejection under the null over their respective cells. The OLS tail over
+an unmeasured covariate can fall on either side of complete randomization's;
+at $K = 4, m = 40, p = 5$ it is 1.29 for blocking, 1.27 for complete
+randomization and 1.23 for randomized ABA.
 
 \paragraph{The jitter.} With $\sigma = 0$ the partition is fixed and only
-the labels are random. At $K = 4$ that leaves 24 assignments, too few for
-the randomization test to reject at 5 percent, and the tail of OLS error over
-an unmeasured covariate is 2.6 times the exact-balance value against 1.2 for
-the jittered design. Table~\ref{tab:jitter} varies $\sigma$. A little jitter
+the labels are random. Rejection under the null averages 0.035. At $K = 4$
+the 24 labelings give just six unordered pairs of groups for the absolute
+difference in means. The exact p-value is at least $1/6$. The simulated
+test samples labels with replacement and gave no rejections at $K = 4$
+under the null. At $m = 40, p = 5$ the OLS tail is 2.6 times the
+exact-balance value against 1.2 for the jittered design. Table~\ref{tab:jitter} varies $\sigma$. A little jitter
 ($\sigma = 0.1$ to $0.3$) restores the tail while keeping almost all of the
 balance. At $\sigma \ge 1$ the root mean square gap between co-assignment
 probabilities and complete randomization's is within about 0.01 of complete
