@@ -1,4 +1,4 @@
-PYTHON_VERSION ?= 3.12
+PYTHON_VERSION ?= 3.13
 UV ?= uv
 
 .PHONY: sync lint test docs build wheel-test ci ci-docker
