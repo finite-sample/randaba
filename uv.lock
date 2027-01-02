@@ -1344,8 +1344,8 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "numpy", specifier = ">=2.1.0" },
-    { name = "scipy", specifier = ">=1.14.1" },
+    { name = "numpy", specifier = ">=2.3.2" },
+    { name = "scipy", specifier = ">=1.16.1" },
 ]
 
 [package.metadata.requires-dev]
